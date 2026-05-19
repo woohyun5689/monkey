@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>체인 액션 플랫포머 기획서 + HTML 에디터</title>
+  <style>
+    :root {
+      --bg: #171512;
+      --panel: #231f1a;
+      --panel-2: #2f2a22;
+      --line: #4a4134;
+      --text: #f2efe8;
+      --muted: #b9b0a2;
+      --accent: #e1533f;
+      --accent-2: #3fb8a7;
+      --accent-3: #e6b64d;
+      --danger: #d72f4a;
+      --good: #54c071;
+      --sky: #8ab4ff;
+      --shadow: rgba(0, 0, 0, .32);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #312a22;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 38px;
+      padding: 8px 11px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+
+    button:hover {
+      background: #413529;
+      border-color: #6c5b46;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: #f07360;
+      color: #fff;
+      font-weight: 750;
+    }
+
+    button.primary:hover {
+      background: #f05b45;
+    }
+
+    button.active {
+      border-color: var(--accent-2);
+      box-shadow: inset 0 0 0 1px var(--accent-2);
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #1f1b17;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 220px;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      position: relative;
+      background:
+        linear-gradient(135deg, transparent 43%, var(--accent) 44% 56%, transparent 57%),
+        radial-gradient(circle at 66% 36%, var(--accent-3) 0 4px, transparent 5px);
+    }
+
+    .mark::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--accent-2);
+      border-radius: 50%;
+      right: -6px;
+      bottom: 4px;
+      background: var(--bg);
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    nav button {
+      min-height: 34px;
+      padding: 6px 10px;
+    }
+
+    main {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .stage-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #0f1112;
+      box-shadow: 0 16px 40px var(--shadow);
+      overflow: hidden;
+    }
+
+    .stage-head {
+      min-height: 50px;
+      padding: 9px 11px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch, .tools, .file-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .canvas-box {
+      width: 100%;
+      overflow: auto;
+      background: #111315;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-height: calc(100vh - 164px);
+      image-rendering: pixelated;
+      background: #12191f;
+      outline: none;
+    }
+
+    .side {
+      display: grid;
+      gap: 12px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 10px 24px var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel h2, .panel h3 {
+      font-size: 15px;
+      margin: 0;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      background: #28231d;
+      letter-spacing: 0;
+    }
+
+    .panel-body {
+      padding: 12px 13px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tool-btn {
+      text-align: left;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(255, 255, 255, .35);
+      border-radius: 4px;
+    }
+
+    .ground { background: #7a5540; }
+    .hazard { background: var(--danger); }
+    .hook { background: var(--accent-2); }
+    .coin { background: var(--accent-3); }
+    .start { background: var(--sky); }
+    .goal { background: var(--good); }
+    .erase { background: #111; }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .status-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      padding-bottom: 6px;
+    }
+
+    .status-list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 136px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #17130f;
+      color: var(--text);
+      padding: 10px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .doc-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      padding: 16px;
+    }
+
+    .doc-card h2 {
+      font-size: 18px;
+      margin-bottom: 9px;
+    }
+
+    .doc-card h3 {
+      font-size: 15px;
+      margin: 14px 0 6px;
+      color: #fff6db;
+    }
+
+    .doc-card ul, .doc-card ol {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+
+    .doc-card li {
+      margin: 5px 0;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--text);
+      background: #2a241e;
+      font-size: 13px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #28231d;
+      min-height: 112px;
+    }
+
+    .step strong {
+      color: var(--accent-3);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .kbd {
+      display: inline-block;
+      min-width: 23px;
+      padding: 2px 6px;
+      border: 1px solid #5a5145;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: #17130f;
+      color: #fff7e6;
+      text-align: center;
+      font-size: 12px;
+      margin: 0 2px;
+    }
+
+    .notice {
+      border-left: 4px solid var(--accent-2);
+      padding: 10px 12px;
+      background: #1b2826;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    @media (max-width: 1040px) {
+      .studio {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .doc-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .flow {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      nav {
+        justify-content: flex-start;
+      }
+
+      main {
+        padding: 12px;
+      }
+
+      .side, .doc-grid, .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .wide {
+        grid-column: auto;
+      }
+
+      canvas {
+        min-width: 820px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <h1>체인 액션 플랫포머</h1>
+            <div class="subtitle">유니티 2D 32px 기준 기획서 + HTML 레벨 에디터 + 즉시 플레이 프로토타입</div>
+          </div>
+        </div>
+        <nav aria-label="화면 전환">
+          <button class="active" data-view-btn="studio">에디터/플레이</button>
+          <button data-view-btn="concept">게임 기획</button>
+          <button data-view-btn="editor">에디터 기획</button>
+          <button data-view-btn="roadmap">제작 순서</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section id="studio" class="view active" aria-label="에디터와 플레이">
+        <div class="studio">
+          <div class="stage-wrap">
+            <div class="stage-head">
+              <div class="mode-switch">
+                <button id="playButton" class="primary">▶ 시작</button>
+                <button id="editButton" class="active">✎ 편집</button>
+                <button id="resetButton">↺ 리셋</button>
+              </div>
+              <div class="tools">
+                <span class="small">플레이: <span class="kbd">A</span><span class="kbd">D</span> 이동 <span class="kbd">Space</span> 점프 <span class="kbd">W/S</span> 세로 훅 등반 <span class="kbd">마우스</span> 체인</span>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <canvas id="game" width="1152" height="640" tabindex="0" aria-label="레벨 에디터와 게임 화면"></canvas>
+            </div>
+          </div>
+
+          <aside class="side" aria-label="도구와 데이터">
+            <section class="panel">
+              <h2>타일 도구</h2>
+              <div class="panel-body">
+                <div class="tool-grid" id="toolGrid">
+                  <button class="tool-btn active" data-tool="ground"><span class="swatch ground"></span>바닥</button>
+                  <button class="tool-btn" data-tool="hazard"><span class="swatch hazard"></span>위험</button>
+                  <button class="tool-btn" data-tool="hook"><span class="swatch hook"></span>고리</button>
+                  <button class="tool-btn" data-tool="coin"><span class="swatch coin"></span>코인</button>
+                  <button class="tool-btn" data-tool="start"><span class="swatch start"></span>시작점</button>
+                  <button class="tool-btn" data-tool="goal"><span class="swatch goal"></span>도착점</button>
+                  <button class="tool-btn" data-tool="erase"><span class="swatch erase"></span>지우개</button>
+                </div>
+                <p class="small" style="margin:10px 0 0;">편집 모드에서 캔버스를 클릭하거나 드래그해 배치합니다. 시작점과 도착점은 하나씩만 유지됩니다.</p>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>상태</h2>
+              <div class="panel-body">
+                <ul class="status-list">
+                  <li><span>현재 모드</span><strong id="modeText">편집</strong></li>
+                  <li><span>선택 도구</span><strong id="toolText">바닥</strong></li>
+                  <li><span>타일 크기</span><strong>32px</strong></li>
+                  <li><span>코인</span><strong id="coinText">0 / 0</strong></li>
+                  <li><span>메시지</span><strong id="messageText">레벨을 고쳐보세요</strong></li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>레벨 데이터</h2>
+              <div class="panel-body">
+                <div class="file-actions" style="margin-bottom:8px;">
+                  <button id="exportButton">내보내기</button>
+                  <button id="importButton">불러오기</button>
+                  <button id="sampleButton">샘플</button>
+                </div>
+                <textarea id="levelData" spellcheck="false" aria-label="레벨 JSON 데이터"></textarea>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="concept" class="view" aria-label="게임 기획">
+        <div class="doc-grid">
+          <article class="doc-card wide">
+            <h2>핵심 방향</h2>
+            <p>목표는 산나비처럼 속도감 있는 횡스크롤 액션을 만들되, 처음부터 거대한 게임을 만들기보다 “체인 이동이 재미있는 한 방”을 먼저 완성하는 것입니다. 플레이어는 달리고, 뛰고, 벽을 타고, 고리에 체인을 걸어 공중에서 방향을 꺾습니다.</p>
+            <div class="pill-row">
+              <span class="pill">2D 플랫포머</span>
+              <span class="pill">체인/갈고리 이동</span>
+              <span class="pill">직접 레벨 편집</span>
+              <span class="pill">즉시 테스트</span>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <h2>게임 루프</h2>
+            <ol>
+              <li>레벨 에디터에서 발판, 위험물, 고리, 보상을 배치합니다.</li>
+              <li>시작 버튼을 눌러 같은 화면에서 즉시 플레이합니다.</li>
+              <li>막히거나 재미없는 구간을 다시 편집합니다.</li>
+              <li>완성된 레벨 데이터를 저장하고 다음 스테이지로 확장합니다.</li>
+            </ol>
+          </article>
+
+          <article class="doc-card">
+            <h2>조작 설계</h2>
+            <ul>
+              <li>좌우 이동: A/D 또는 방향키</li>
+              <li>점프: Space, 땅에서만 기본 점프</li>
+              <li>등반: 위아래로 붙은 고리 옆에서 W/S 또는 위/아래 방향키</li>
+              <li>체인: 마우스로 고리 클릭, 가까운 고리일 때 당겨짐</li>
+              <li>리셋: 떨어지거나 위험물에 닿으면 시작점으로 복귀</li>
+            </ul>
+          </article>
+
+          <article class="doc-card">
+            <h2>재미의 기준</h2>
+            <ul>
+              <li>정지 상태보다 이동 중 선택이 많아야 합니다.</li>
+              <li>고리는 “정답 발판”이 아니라 속도와 각도를 바꾸는 장치여야 합니다.</li>
+              <li>위험물은 벌칙보다 리듬을 만드는 벽으로 배치합니다.</li>
+              <li>한 스테이지는 20초 안에 반복 도전할 수 있어야 합니다.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card full">
+            <h2>플레이 첫 화면 기획</h2>
+            <div class="flow">
+              <div class="step"><strong>1. 실행</strong>프로그램을 켜면 마지막으로 작업하던 레벨 또는 기본 샘플 레벨이 바로 보입니다.</div>
+              <div class="step"><strong>2. 기본 모드</strong>처음에는 편집 모드지만, 시작 버튼이 가장 눈에 띄게 배치됩니다.</div>
+              <div class="step"><strong>3. 테스트</strong>시작을 누르면 플레이어가 시작점에 생성되고 카메라가 따라갑니다.</div>
+              <div class="step"><strong>4. 수정</strong>편집 버튼을 누르면 즉시 멈추고 타일을 고칠 수 있습니다.</div>
+              <div class="step"><strong>5. 저장</strong>레벨 JSON을 파일이나 유니티 ScriptableObject로 옮겨 게임에 연결합니다.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="editor" class="view" aria-label="에디터 기획">
+        <div class="doc-grid">
+          <article class="doc-card">
+            <h2>에디터 목표</h2>
+            <p>전문 툴처럼 복잡하게 시작하지 않고, “찍고 바로 해보는” 제작 속도를 우선합니다. 나중에 유니티 에디터 확장으로 옮기더라도 데이터 구조는 그대로 가져갈 수 있게 JSON 중심으로 둡니다.</p>
+          </article>
+
+          <article class="doc-card wide">
+            <h2>필수 기능</h2>
+            <ul>
+              <li>격자 기반 배치: 바닥, 위험물, 고리, 코인, 시작점, 도착점</li>
+              <li>플레이 전환: 같은 씬에서 편집과 테스트를 즉시 왕복</li>
+              <li>데이터 저장: JSON 내보내기와 불러오기</li>
+              <li>검증 표시: 시작점/도착점 누락, 너무 먼 고리, 막힌 구간 경고</li>
+              <li>버전 확장: 나중에 적, 문, 스위치, 대사 트리 추가 가능</li>
+            </ul>
+          </article>
+
+          <article class="doc-card wide">
+            <h2>데이터 구조 초안</h2>
+            <pre style="white-space:pre-wrap; color:#fff6db; margin:0;">{
+  "width": 36,
+  "height": 20,
+  "tileSize": 32,
+  "tiles": [{ "x": 0, "y": 18, "type": "ground" }],
+  "objects": [
+    { "x": 3, "y": 16, "type": "start" },
+    { "x": 31, "y": 15, "type": "goal" },
+    { "x": 12, "y": 8, "type": "hook" }
+  ]
+}</pre>
+          </article>
+
+          <article class="doc-card">
+            <h2>유니티로 옮길 때</h2>
+            <ul>
+              <li>픽셀 기준: 모든 타일과 캐릭터 기준 단위는 32px</li>
+              <li>Sprite Pixels Per Unit: 32로 통일</li>
+              <li>Grid Cell Size: 1 x 1, 타일 하나가 월드 1칸</li>
+              <li>LevelData: ScriptableObject 또는 JSON TextAsset</li>
+              <li>LevelBuilder: 데이터 기반으로 Tilemap과 오브젝트 생성</li>
+              <li>PlayerController: 이동, 점프, 체인 상태 관리</li>
+              <li>EditorWindow: 타일 팔레트, 저장, 플레이 전환</li>
+            </ul>
+          </article>
+
+          <article class="doc-card full">
+            <h2>유니티 32px 세팅</h2>
+            <div class="flow">
+              <div class="step"><strong>아트</strong>타일, 고리, 코인, 위험물은 32 x 32px 단위로 제작합니다. 캐릭터는 32px 높이를 기본으로 두고 공격/체인 모션만 여유 픽셀을 둡니다.</div>
+              <div class="step"><strong>임포트</strong>Sprite Mode는 Single 또는 Multiple, Filter Mode는 Point, Compression은 None, Pixels Per Unit은 32로 맞춥니다.</div>
+              <div class="step"><strong>타일맵</strong>Grid Cell Size는 1 x 1입니다. JSON의 x, y 좌표 하나가 유니티 월드 좌표 1칸으로 대응됩니다.</div>
+              <div class="step"><strong>물리</strong>플레이어 콜라이더는 0.55 x 0.9 월드 단위 정도로 시작하고, 발밑 판정은 별도 체크 지점을 둡니다.</div>
+              <div class="step"><strong>카메라</strong>Pixel Perfect Camera를 켜고 Assets Pixels Per Unit을 32로 둡니다. Reference Resolution은 320 x 180 또는 480 x 270부터 테스트합니다.</div>
+            </div>
+          </article>
+
+          <article class="doc-card full">
+            <h2>화면 배치</h2>
+            <p class="notice">왼쪽은 항상 레벨 화면, 오른쪽은 도구와 데이터입니다. 사용자가 가장 많이 하는 행동은 “배치 - 시작 - 실패 - 수정”이므로 버튼의 위치가 절대 흩어지면 안 됩니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="roadmap" class="view" aria-label="제작 순서">
+        <div class="doc-grid">
+          <article class="doc-card full">
+            <h2>추천 제작 순서</h2>
+            <div class="flow">
+              <div class="step"><strong>1주차</strong>기본 이동, 점프, 충돌, 리셋, 도착 판정을 먼저 완성합니다.</div>
+              <div class="step"><strong>2주차</strong>체인 고리, 당겨지는 힘, 사거리 제한, 실패 피드백을 만듭니다.</div>
+              <div class="step"><strong>3주차</strong>레벨 에디터 저장/불러오기와 플레이 전환을 연결합니다.</div>
+              <div class="step"><strong>4주차</strong>카메라, 이펙트, 사운드, 타격감, 튜토리얼 레벨을 붙입니다.</div>
+              <div class="step"><strong>5주차</strong>스테이지 3개를 제작하고, 반복 테스트로 이동 감각을 다듬습니다.</div>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <h2>MVP 완료 기준</h2>
+            <ul>
+              <li>새 레벨을 5분 안에 만들 수 있습니다.</li>
+              <li>시작 버튼을 누르면 즉시 플레이됩니다.</li>
+              <li>체인 이동으로만 통과 가능한 구간이 있습니다.</li>
+              <li>레벨 데이터를 저장하고 다시 열 수 있습니다.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card">
+            <h2>다음 확장</h2>
+            <ul>
+              <li>벽 타기와 대시</li>
+              <li>움직이는 발판</li>
+              <li>적과 경비 드론</li>
+              <li>체인으로 끌어당기는 물체</li>
+              <li>스테이지 선택 화면</li>
+            </ul>
+          </article>
+
+          <article class="doc-card">
+            <h2>주의할 점</h2>
+            <ul>
+              <li>스토리보다 조작 감각을 먼저 검증합니다.</li>
+              <li>에디터 기능을 너무 빨리 크게 만들지 않습니다.</li>
+              <li>한 레벨에 기능을 많이 넣기보다, 한 가지 재미를 선명하게 둡니다.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const tile = 32;
+    const W = 36;
+    const H = 20;
+
+    const labels = {
+      ground: "바닥",
+      hazard: "위험",
+      hook: "고리",
+      coin: "코인",
+      start: "시작점",
+      goal: "도착점",
+      erase: "지우개"
+    };
+
+    const state = {
+      mode: "edit",
+      tool: "ground",
+      mouseDown: false,
+      mouse: { x: 0, y: 0, worldX: 0, worldY: 0 },
+      cameraX: 0,
+      keys: {},
+      message: "레벨을 고쳐보세요",
+      level: null,
+      player: null,
+      chain: null,
+      collected: new Set(),
+      lastTime: performance.now()
+    };
+
+    function sampleLevel() {
+      const tiles = [];
+      const objects = [];
+      for (let x = 0; x < W; x++) {
+        tiles.push({ x, y: 19, type: "ground" });
+      }
+      for (let x = 0; x < 7; x++) tiles.push({ x, y: 18, type: "ground" });
+      for (let x = 9; x < 15; x++) tiles.push({ x, y: 16, type: "ground" });
+      for (let x = 18; x < 22; x++) tiles.push({ x, y: 14, type: "ground" });
+      for (let x = 25; x < 32; x++) tiles.push({ x, y: 16, type: "ground" });
+      for (let x = 15; x < 18; x++) tiles.push({ x, y: 19, type: "hazard" });
+      for (let x = 22; x < 25; x++) tiles.push({ x, y: 19, type: "hazard" });
+      objects.push({ x: 2, y: 17, type: "start" });
+      objects.push({ x: 33, y: 15, type: "goal" });
+      objects.push({ x: 11, y: 10, type: "hook" });
+      objects.push({ x: 18, y: 8, type: "hook" });
+      objects.push({ x: 18, y: 9, type: "hook" });
+      objects.push({ x: 25, y: 9, type: "hook" });
+      objects.push({ x: 12, y: 15, type: "coin" });
+      objects.push({ x: 20, y: 13, type: "coin" });
+      objects.push({ x: 28, y: 15, type: "coin" });
+      return { width: W, height: H, tileSize: tile, tiles, objects };
+    }
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function loadLevel(level) {
+      state.level = clone(level);
+      normalizeLevel();
+      state.collected = new Set();
+      state.cameraX = 0;
+      resetPlayer();
+      exportLevel();
+      setMessage("샘플 레벨을 불러왔습니다");
+    }
+
+    function normalizeLevel() {
+      state.level.tiles = state.level.tiles.filter(item => inBounds(item.x, item.y));
+      state.level.objects = state.level.objects.filter(item => inBounds(item.x, item.y));
+      for (const unique of ["start", "goal"]) {
+        const all = state.level.objects.filter(item => item.type === unique);
+        if (all.length > 1) {
+          const keep = all[all.length - 1];
+          state.level.objects = state.level.objects.filter(item => item.type !== unique);
+          state.level.objects.push(keep);
+        }
+      }
+    }
+
+    function inBounds(x, y) {
+      return x >= 0 && y >= 0 && x < W && y < H;
+    }
+
+    function getStart() {
+      return state.level.objects.find(item => item.type === "start") || { x: 2, y: 17, type: "start" };
+    }
+
+    function resetPlayer() {
+      const start = getStart();
+      state.player = {
+        x: start.x * tile + 7,
+        y: start.y * tile + 2,
+        w: 18,
+        h: 28,
+        vx: 0,
+        vy: 0,
+        grounded: false,
+        facing: 1
+      };
+      state.chain = null;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("modeText").textContent = mode === "play" ? "플레이" : "편집";
+      document.getElementById("playButton").classList.toggle("active", mode === "play");
+      document.getElementById("editButton").classList.toggle("active", mode === "edit");
+      if (mode === "play") {
+        resetPlayer();
+        state.collected = new Set();
+        canvas.focus();
+        setMessage("도착점까지 이동하세요");
+      } else {
+        setMessage("레벨을 고쳐보세요");
+      }
+    }
+
+    function setTool(toolName) {
+      state.tool = toolName;
+      document.getElementById("toolText").textContent = labels[toolName];
+      document.querySelectorAll("[data-tool]").forEach(button => {
+        button.classList.toggle("active", button.dataset.tool === toolName);
+      });
+    }
+
+    function setMessage(text) {
+      state.message = text;
+      document.getElementById("messageText").textContent = text;
+    }
+
+    function exportLevel() {
+      const ordered = clone(state.level);
+      ordered.tiles.sort((a, b) => a.y - b.y || a.x - b.x || a.type.localeCompare(b.type));
+      ordered.objects.sort((a, b) => a.y - b.y || a.x - b.x || a.type.localeCompare(b.type));
+      document.getElementById("levelData").value = JSON.stringify(ordered, null, 2);
+      updateCoinText();
+    }
+
+    function importLevel() {
+      try {
+        const data = JSON.parse(document.getElementById("levelData").value);
+        if (!Array.isArray(data.tiles) || !Array.isArray(data.objects)) {
+          throw new Error("tiles와 objects 배열이 필요합니다.");
+        }
+        state.level = {
+          width: W,
+          height: H,
+          tileSize: tile,
+          tiles: data.tiles,
+          objects: data.objects
+        };
+        normalizeLevel();
+        resetPlayer();
+        exportLevel();
+        setMode("edit");
+        setMessage("레벨 데이터를 불러왔습니다");
+      } catch (error) {
+        setMessage("JSON 확인 필요");
+        alert("불러오기 실패: " + error.message);
+      }
+    }
+
+    function tileAt(x, y) {
+      return state.level.tiles.find(item => item.x === x && item.y === y);
+    }
+
+    function objectAt(x, y) {
+      return state.level.objects.find(item => item.x === x && item.y === y);
+    }
+
+    function placeAt(x, y) {
+      if (!inBounds(x, y)) return;
+      const tool = state.tool;
+      state.level.tiles = state.level.tiles.filter(item => !(item.x === x && item.y === y));
+      state.level.objects = state.level.objects.filter(item => !(item.x === x && item.y === y));
+
+      if (tool === "erase") {
+        exportLevel();
+        return;
+      }
+
+      if (tool === "ground" || tool === "hazard") {
+        state.level.tiles.push({ x, y, type: tool });
+      } else {
+        if (tool === "start" || tool === "goal") {
+          state.level.objects = state.level.objects.filter(item => item.type !== tool);
+        }
+        state.level.objects.push({ x, y, type: tool });
+      }
+      exportLevel();
+    }
+
+    function screenToTile(event) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (event.clientY - rect.top) * (canvas.height / rect.height);
+      return {
+        x: Math.floor((sx + state.cameraX) / tile),
+        y: Math.floor(sy / tile),
+        sx,
+        sy
+      };
+    }
+
+    function solidAtPixel(px, py) {
+      const tx = Math.floor(px / tile);
+      const ty = Math.floor(py / tile);
+      const item = tileAt(tx, ty);
+      const object = objectAt(tx, ty);
+      return (item && item.type === "ground") || (object && object.type === "hook");
+    }
+
+    function hazardAtRect(rect) {
+      const minX = Math.floor(rect.x / tile);
+      const maxX = Math.floor((rect.x + rect.w - 1) / tile);
+      const minY = Math.floor(rect.y / tile);
+      const maxY = Math.floor((rect.y + rect.h - 1) / tile);
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          const item = tileAt(x, y);
+          if (item && item.type === "hazard") return true;
+        }
+      }
+      return false;
+    }
+
+    function movePlayer(dt) {
+      const p = state.player;
+      const left = state.keys.ArrowLeft || state.keys.KeyA;
+      const right = state.keys.ArrowRight || state.keys.KeyD;
+      const jump = state.keys.Space;
+      const up = state.keys.ArrowUp || state.keys.KeyW;
+      const down = state.keys.ArrowDown || state.keys.KeyS;
+
+      const accel = p.grounded ? 2100 : 1300;
+      const maxSpeed = 260;
+      const friction = p.grounded ? 0.78 : 0.97;
+
+      if (left) {
+        p.vx -= accel * dt;
+        p.facing = -1;
+      }
+      if (right) {
+        p.vx += accel * dt;
+        p.facing = 1;
+      }
+      if (!left && !right) p.vx *= friction;
+      p.vx = Math.max(-maxSpeed, Math.min(maxSpeed, p.vx));
+
+      const canClimb = touchingClimbableHook(p);
+
+      if (jump && p.grounded && !canClimb) {
+        p.vy = -520;
+        p.grounded = false;
+      }
+
+      if (state.chain) {
+        const ax = state.chain.x;
+        const ay = state.chain.y;
+        const cx = p.x + p.w / 2;
+        const cy = p.y + p.h / 2;
+        const dx = ax - cx;
+        const dy = ay - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const pull = 980;
+        p.vx += (dx / dist) * pull * dt;
+        p.vy += (dy / dist) * pull * dt;
+        if (dist < 28 || dist > 390) state.chain = null;
+      }
+
+      if (canClimb && (up || down)) {
+        p.vy = (up ? -210 : 210);
+        p.vx *= 0.86;
+        setMessage("훅을 타고 이동");
+      } else {
+        p.vy += 1280 * dt;
+      }
+      p.vy = Math.min(p.vy, 780);
+
+      p.x += p.vx * dt;
+      collideX(p);
+      p.y += p.vy * dt;
+      collideY(p);
+
+      collectCoins(p);
+      checkGoal(p);
+      if (hazardAtRect(p) || p.y > canvas.height + 160) {
+        setMessage("다시 시작");
+        resetPlayer();
+      }
+
+      const target = p.x + p.w / 2 - canvas.width * .42;
+      state.cameraX += (Math.max(0, Math.min(target, W * tile - canvas.width)) - state.cameraX) * .1;
+    }
+
+    function collideX(p) {
+      if (p.vx > 0) {
+        if (solidAtPixel(p.x + p.w, p.y + 4) || solidAtPixel(p.x + p.w, p.y + p.h - 4)) {
+          p.x = Math.floor((p.x + p.w) / tile) * tile - p.w - .01;
+          p.vx = 0;
+        }
+      } else if (p.vx < 0) {
+        if (solidAtPixel(p.x, p.y + 4) || solidAtPixel(p.x, p.y + p.h - 4)) {
+          p.x = Math.floor(p.x / tile + 1) * tile + .01;
+          p.vx = 0;
+        }
+      }
+    }
+
+    function collideY(p) {
+      p.grounded = false;
+      if (p.vy > 0) {
+        if (solidAtPixel(p.x + 3, p.y + p.h) || solidAtPixel(p.x + p.w - 3, p.y + p.h)) {
+          p.y = Math.floor((p.y + p.h) / tile) * tile - p.h - .01;
+          p.vy = 0;
+          p.grounded = true;
+        }
+      } else if (p.vy < 0) {
+        if (solidAtPixel(p.x + 3, p.y) || solidAtPixel(p.x + p.w - 3, p.y)) {
+          p.y = Math.floor(p.y / tile + 1) * tile + .01;
+          p.vy = 0;
+        }
+      }
+    }
+
+    function collectCoins(p) {
+      for (const obj of state.level.objects) {
+        if (obj.type !== "coin") continue;
+        const key = `${obj.x},${obj.y}`;
+        if (state.collected.has(key)) continue;
+        const cx = obj.x * tile + tile / 2;
+        const cy = obj.y * tile + tile / 2;
+        const px = p.x + p.w / 2;
+        const py = p.y + p.h / 2;
+        if (Math.hypot(cx - px, cy - py) < 28) {
+          state.collected.add(key);
+          setMessage("코인 획득");
+          updateCoinText();
+        }
+      }
+    }
+
+    function checkGoal(p) {
+      const goal = state.level.objects.find(item => item.type === "goal");
+      if (!goal) return;
+      const gx = goal.x * tile + tile / 2;
+      const gy = goal.y * tile + tile / 2;
+      const px = p.x + p.w / 2;
+      const py = p.y + p.h / 2;
+      if (Math.hypot(gx - px, gy - py) < 34) {
+        setMessage("클리어!");
+        setMode("edit");
+      }
+    }
+
+    function updateCoinText() {
+      const total = state.level ? state.level.objects.filter(item => item.type === "coin").length : 0;
+      document.getElementById("coinText").textContent = `${state.collected.size} / ${total}`;
+    }
+
+    function tryChainAt(sx, sy) {
+      const worldX = sx + state.cameraX;
+      const worldY = sy;
+      const p = state.player;
+      const px = p.x + p.w / 2;
+      const py = p.y + p.h / 2;
+      let best = null;
+      let bestMouse = Infinity;
+      for (const obj of state.level.objects) {
+        if (obj.type !== "hook") continue;
+        const hx = obj.x * tile + tile / 2;
+        const hy = obj.y * tile + tile / 2;
+        const mouseDist = Math.hypot(hx - worldX, hy - worldY);
+        const playerDist = Math.hypot(hx - px, hy - py);
+        if (mouseDist < 42 && playerDist < 390 && mouseDist < bestMouse) {
+          best = { x: hx, y: hy };
+          bestMouse = mouseDist;
+        }
+      }
+      if (best) {
+        state.chain = best;
+        setMessage("체인 연결");
+      } else {
+        state.chain = null;
+        setMessage("고리가 너무 멉니다");
+      }
+    }
+
+    function isClimbableHook(tx, ty) {
+      const here = objectAt(tx, ty);
+      if (!here || here.type !== "hook") return false;
+      const above = objectAt(tx, ty - 1);
+      const below = objectAt(tx, ty + 1);
+      return (above && above.type === "hook") || (below && below.type === "hook");
+    }
+
+    function touchingClimbableHook(p) {
+      const minX = Math.floor((p.x - 7) / tile);
+      const maxX = Math.floor((p.x + p.w + 7) / tile);
+      const minY = Math.floor((p.y - 5) / tile);
+      const maxY = Math.floor((p.y + p.h + 5) / tile);
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (isClimbableHook(x, y)) return true;
+        }
+      }
+      return false;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground();
+      ctx.save();
+      ctx.translate(-state.cameraX, 0);
+      drawGrid();
+      drawTiles();
+      drawObjects();
+      if (state.mode === "play") drawPlayer();
+      ctx.restore();
+      drawHud();
+    }
+
+    function drawBackground() {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, "#141c22");
+      g.addColorStop(.55, "#161617");
+      g.addColorStop(1, "#211812");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(138,180,255,.12)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const y = 80 + i * 58;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y + Math.sin(i) * 18);
+        ctx.stroke();
+      }
+    }
+
+    function drawGrid() {
+      if (state.mode !== "edit") return;
+      ctx.strokeStyle = "rgba(255,255,255,.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x++) {
+        ctx.beginPath();
+        ctx.moveTo(x * tile, 0);
+        ctx.lineTo(x * tile, H * tile);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= H; y++) {
+        ctx.beginPath();
+        ctx.moveTo(0, y * tile);
+        ctx.lineTo(W * tile, y * tile);
+        ctx.stroke();
+      }
+    }
+
+    function drawTiles() {
+      for (const item of state.level.tiles) {
+        const x = item.x * tile;
+        const y = item.y * tile;
+        if (item.type === "ground") {
+          ctx.fillStyle = "#72503e";
+          ctx.fillRect(x, y, tile, tile);
+          ctx.fillStyle = "#8c6a51";
+          ctx.fillRect(x, y, tile, 6);
+          ctx.strokeStyle = "rgba(0,0,0,.35)";
+          ctx.strokeRect(x + .5, y + .5, tile - 1, tile - 1);
+        }
+        if (item.type === "hazard") {
+          ctx.fillStyle = "#2a1118";
+          ctx.fillRect(x, y, tile, tile);
+          ctx.fillStyle = "#d72f4a";
+          ctx.beginPath();
+          ctx.moveTo(x + 3, y + tile);
+          ctx.lineTo(x + 10, y + 8);
+          ctx.lineTo(x + 17, y + tile);
+          ctx.lineTo(x + 24, y + 8);
+          ctx.lineTo(x + 31, y + tile);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawObjects() {
+      for (const obj of state.level.objects) {
+        const x = obj.x * tile;
+        const y = obj.y * tile;
+        if (obj.type === "hook") {
+          ctx.strokeStyle = "#3fb8a7";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(x + 16, y + 16, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#aaf8eb";
+          ctx.fillRect(x + 14, y + 2, 4, 9);
+        }
+        if (obj.type === "coin") {
+          const key = `${obj.x},${obj.y}`;
+          if (state.collected.has(key) && state.mode === "play") continue;
+          ctx.fillStyle = "#e6b64d";
+          ctx.beginPath();
+          ctx.arc(x + 16, y + 16, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fff2aa";
+          ctx.fillRect(x + 14, y + 8, 4, 16);
+        }
+        if (obj.type === "start") {
+          ctx.fillStyle = "#8ab4ff";
+          ctx.fillRect(x + 8, y + 6, 5, 22);
+          ctx.fillStyle = "#d7e5ff";
+          ctx.beginPath();
+          ctx.moveTo(x + 13, y + 7);
+          ctx.lineTo(x + 27, y + 13);
+          ctx.lineTo(x + 13, y + 19);
+          ctx.closePath();
+          ctx.fill();
+        }
+        if (obj.type === "goal") {
+          ctx.fillStyle = "#54c071";
+          ctx.fillRect(x + 8, y + 4, 6, 25);
+          ctx.fillStyle = "#c4ffd1";
+          ctx.fillRect(x + 14, y + 5, 14, 12);
+        }
+      }
+    }
+
+    function drawPlayer() {
+      const p = state.player;
+      if (state.chain) {
+        ctx.strokeStyle = "rgba(63,184,167,.9)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(p.x + p.w / 2, p.y + 8);
+        ctx.lineTo(state.chain.x, state.chain.y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#f2efe8";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = "#e1533f";
+      ctx.fillRect(p.x + (p.facing > 0 ? 12 : 1), p.y + 7, 5, 5);
+      ctx.fillStyle = "#25201a";
+      ctx.fillRect(p.x + 3, p.y + 22, 12, 4);
+    }
+
+    function drawHud() {
+      ctx.fillStyle = "rgba(15,13,11,.74)";
+      ctx.fillRect(12, 12, 246, 42);
+      ctx.fillStyle = "#f2efe8";
+      ctx.font = "15px Segoe UI, Malgun Gothic, sans-serif";
+      ctx.fillText(state.mode === "play" ? "플레이 중" : `편집 중: ${labels[state.tool]}`, 24, 38);
+    }
+
+    function loop(now) {
+      const dt = Math.min(.033, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+      if (state.mode === "play") movePlayer(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    document.querySelectorAll("[data-view-btn]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[data-view-btn]").forEach(btn => btn.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.viewBtn).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-tool]").forEach(button => {
+      button.addEventListener("click", () => {
+        setTool(button.dataset.tool);
+        setMode("edit");
+      });
+    });
+
+    document.getElementById("playButton").addEventListener("click", () => setMode("play"));
+    document.getElementById("editButton").addEventListener("click", () => setMode("edit"));
+    document.getElementById("resetButton").addEventListener("click", () => {
+      resetPlayer();
+      state.collected = new Set();
+      updateCoinText();
+      setMessage("리셋 완료");
+      canvas.focus();
+    });
+    document.getElementById("exportButton").addEventListener("click", () => {
+      exportLevel();
+      setMessage("JSON으로 내보냈습니다");
+    });
+    document.getElementById("importButton").addEventListener("click", importLevel);
+    document.getElementById("sampleButton").addEventListener("click", () => loadLevel(sampleLevel()));
+
+    canvas.addEventListener("mousedown", event => {
+      const pos = screenToTile(event);
+      if (state.mode === "edit") {
+        state.mouseDown = true;
+        placeAt(pos.x, pos.y);
+      } else {
+        tryChainAt(pos.sx, pos.sy);
+      }
+    });
+
+    canvas.addEventListener("mousemove", event => {
+      const pos = screenToTile(event);
+      state.mouse.worldX = pos.x * tile;
+      state.mouse.worldY = pos.y * tile;
+      if (state.mode === "edit" && state.mouseDown) {
+        placeAt(pos.x, pos.y);
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      state.mouseDown = false;
+      if (state.mode === "play") state.chain = null;
+    });
+
+    window.addEventListener("keydown", event => {
+      state.keys[event.code] = true;
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(event.code)) {
+        event.preventDefault();
+      }
+    });
+
+    window.addEventListener("keyup", event => {
+      state.keys[event.code] = false;
+    });
+
+    loadLevel(sampleLevel());
+    setTool("ground");
+    setMode("edit");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
